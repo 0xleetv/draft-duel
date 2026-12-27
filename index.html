@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Draft Duel — Cloud9 Booth Mini Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div id="app" class="app">
+    <!-- Top Booth Header -->
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">DRAFT DUEL</span>
+        <span class="brand-tag">C9 BOOTH</span>
+      </div>
+
+      <div class="turn-pill" id="turn-pill" aria-live="polite">
+        <span class="turn-dot"></span>
+        <span id="turn-label">YOUR PICK</span>
+      </div>
+
+      <div class="timer-wrap" aria-label="Draft timer">
+        <svg class="timer-svg" viewBox="0 0 64 64">
+          <circle class="timer-track" cx="32" cy="32" r="27" />
+          <circle class="timer-ring" id="timer-ring" cx="32" cy="32" r="27" />
+        </svg>
+        <span class="timer-num" id="timer-num">60</span>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: DRAFT STAGE -->
+    <main id="screen-draft" class="screen screen-draft active">
+      <!-- Player 5-Slot Lineup -->
+      <aside class="roster-col roster-you" aria-label="Your lineup">
+        <div class="roster-head">
+          <span class="roster-name">YOUR LINEUP</span>
+          <span class="roster-count" id="you-count">0 / 5</span>
+        </div>
+        <div class="slots-list" id="you-slots"></div>
+        <div class="synergy-bar">
+          <span class="syn-label">POWER</span>
+          <div class="syn-track"><div class="syn-fill" id="you-power-fill"></div></div>
+          <span class="syn-val" id="you-power-val">0</span>
+        </div>
+      </aside>
+
+      <!-- Center Rotating Deck Lane -->
+      <section class="deck-stage" aria-label="Player draft deck">
+        <div class="lane-head">
+          <span class="lane-title">PRO POOL</span>
+          <span class="lane-remaining" id="deck-remaining">12 LEFT</span>
+        </div>
+        <div class="deck-viewport" id="deck-viewport">
+          <div class="deck-track" id="deck-track"></div>
+        </div>
+        <div class="lane-controls">
+          <button type="button" class="lane-btn" id="lane-prev" aria-label="Scroll left">&#8592;</button>
+          <span class="lane-hint" id="lane-hint">PICK A CARD FOR YOUR LINEUP</span>
+          <button type="button" class="lane-btn" id="lane-next" aria-label="Scroll right">&#8594;</button>
+        </div>
+      </section>
+
+      <!-- Rival AI Coach 5-Slot Lineup -->
+      <aside class="roster-col roster-rival" aria-label="Rival AI lineup">
+        <div class="roster-head">
+          <span class="roster-name">RIVAL AI</span>
+          <span class="roster-count" id="rival-count">0 / 5</span>
+        </div>
+        <div class="slots-list" id="rival-slots"></div>
+        <div class="synergy-bar">
+          <span class="syn-label">POWER</span>
+          <div class="syn-track"><div class="syn-fill rival" id="rival-power-fill"></div></div>
+          <span class="syn-val" id="rival-power-val">0</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- FULLSCREEN PHASE BANNER (DRAFT COMPLETE / MAP POINT) -->
+    <div id="phase-banner" class="phase-banner" aria-hidden="true">
+      <div class="phase-banner-inner">
+        <div class="phase-kicker" id="phase-kicker">DRAFT LOCKED</div>
+        <div class="phase-title" id="phase-title">SERIES STARTING</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: BEST-OF-THREE SERIES RESOLUTION -->
+    <section id="screen-series" class="screen screen-series" aria-label="Best of three series">
+      <div class="series-top">
+        <div class="series-team you">
+          <span class="st-label">YOU</span>
+          <span class="st-score" id="series-you-score">0</span>
+        </div>
+        <div class="series-center-meta">
+          <span class="series-badge" id="series-map-badge">MAP 1 OF 3</span>
+          <div class="series-map-name" id="series-map-name">ASCENT</div>
+        </div>
+        <div class="series-team rival">
+          <span class="st-score" id="series-rival-score">0</span>
+          <span class="st-label">RIVAL AI</span>
+        </div>
+      </div>
+
+      <div class="series-arena">
+        <!-- Round Scoreboard -->
+        <div class="round-board">
+          <span class="rb-num you" id="map-you-rounds">0</span>
+          <span class="rb-sep">:</span>
+          <span class="rb-num rival" id="map-rival-rounds">0</span>
+        </div>
+
+        <!-- Live Stat Clashes -->
+        <div class="clash-grid" id="clash-grid">
+          <div class="clash-row" data-stat="aim">
+            <span class="cr-val you" id="clash-you-aim">0</span>
+            <div class="cr-center">
+              <span class="cr-label">AIM</span>
+              <div class="cr-bars">
+                <div class="cr-bar-you"><div class="cr-fill" id="bar-you-aim"></div></div>
+                <div class="cr-bar-rival"><div class="cr-fill" id="bar-rival-aim"></div></div>
+              </div>
+            </div>
+            <span class="cr-val rival" id="clash-rival-aim">0</span>
+          </div>
+
+          <div class="clash-row" data-stat="clutch">
+            <span class="cr-val you" id="clash-you-clutch">0</span>
+            <div class="cr-center">
+              <span class="cr-label">CLUTCH</span>
+              <div class="cr-bars">
+                <div class="cr-bar-you"><div class="cr-fill" id="bar-you-clutch"></div></div>
+                <div class="cr-bar-rival"><div class="cr-fill" id="bar-rival-clutch"></div></div>
+              </div>
+            </div>
+            <span class="cr-val rival" id="clash-rival-clutch">0</span>
+          </div>
+
+          <div class="clash-row" data-stat="macro">
+            <span class="cr-val you" id="clash-you-macro">0</span>
+            <div class="cr-center">
+              <span class="cr-label">MACRO</span>
+              <div class="cr-bars">
+                <div class="cr-bar-you"><div class="cr-fill" id="bar-you-macro"></div></div>
+                <div class="cr-bar-rival"><div class="cr-fill" id="bar-rival-macro"></div></div>
+              </div>
+            </div>
+            <span class="cr-val rival" id="clash-rival-macro">0</span>
+          </div>
+        </div>
+
+        <!-- Beat Feed & Map Pips -->
+        <div class="beat-call" id="beat-call">LOCKING LOADOUTS</div>
+        <div class="map-pips" id="map-pips">
+          <div class="map-pip" id="pip-0"><span>MAP 1</span></div>
+          <div class="map-pip" id="pip-1"><span>MAP 2</span></div>
+          <div class="map-pip" id="pip-2"><span>MAP 3</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: WIN / BOOTH LEADERBOARD SCREEN -->
+    <section id="screen-win" class="screen screen-win" aria-label="Match result and booth leaderboard">
+      <div class="win-grid">
+        <!-- Left: Final Score & Crowd Meter -->
+        <div class="win-summary">
+          <div class="win-kicker" id="win-kicker">SERIES COMPLETE</div>
+          <h1 class="win-headline" id="win-headline">VICTORY</h1>
+          <div class="win-score-row">
+            <span class="ws-you" id="win-you-score">2</span>
+            <span class="ws-dash">—</span>
+            <span class="ws-rival" id="win-rival-score">1</span>
+          </div>
+          <div class="win-points" id="win-points">BOOTH SCORE 2,480</div>
+
+          <div class="crowd-card">
+            <div class="crowd-head">
+              <span>CROWD METER</span>
+              <span class="crowd-pct" id="crowd-pct">0%</span>
+            </div>
+            <div class="crowd-track">
+              <div class="crowd-fill" id="crowd-fill"></div>
+            </div>
+            <div class="crowd-bars" id="crowd-bars" aria-hidden="true"></div>
+          </div>
+
+          <form class="tag-form" id="tag-form">
+            <input
+              type="text"
+              id="player-tag"
+              maxlength="12"
+              placeholder="ENTER BOOTH TAG"
+              autocomplete="off"
+              aria-label="Enter booth tag"
+            />
+            <button type="submit" class="btn-cyan" id="save-tag-btn">POST SCORE</button>
+          </form>
+
+          <button type="button" class="btn-outline" id="play-again-btn">NEW DRAFT</button>
+        </div>
+
+        <!-- Right: Today's Booth Leaderboard -->
+        <div class="lb-card">
+          <div class="lb-head">
+            <span>BOOTH LEADERBOARD</span>
+            <span class="lb-sub">TODAY</span>
+          </div>
+          <ol class="lb-list" id="lb-list"></ol>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Flying Card Layer -->
+  <div id="flight-layer" class="flight-layer" aria-hidden="true"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
