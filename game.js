@@ -419,7 +419,8 @@
         { key: 'macro',  label: 'MACRO CALLS' }
       ];
 
-      for (const beat of beats) {
+      for (let bIdx = 0; bIdx < beats.length; bIdx++) {
+        const beat = beats[bIdx];
         const row = document.querySelector(`.clash-row[data-stat="${beat.key}"]`);
         row.classList.add('active-beat');
         $('beat-call').textContent = beat.label;
@@ -440,27 +441,34 @@
           youRounds += 2 + Math.floor(Math.random() * 2);
         }
 
+        if (bIdx < beats.length - 1) {
+          youRounds = Math.min(11, youRounds);
+          rivalRounds = Math.min(11, rivalRounds);
+        } else {
+          if (youRounds >= rivalRounds) {
+            youRounds = 13;
+            rivalRounds = Math.min(11, rivalRounds);
+          } else {
+            rivalRounds = 13;
+            youRounds = Math.min(11, youRounds);
+          }
+        }
+
         $('map-you-rounds').textContent = youRounds;
         $('map-rival-rounds').textContent = rivalRounds;
         await sleep(780);
         row.classList.remove('active-beat');
       }
 
-      const youWonMap = youRounds >= rivalRounds;
+      const youWonMap = youRounds === 13;
       if (youWonMap) {
-        youRounds = 13;
-        rivalRounds = Math.min(11, rivalRounds);
         youWins += 1;
         $(`pip-${mapIdx}`).classList.add('won-you');
       } else {
-        rivalRounds = 13;
-        youRounds = Math.min(11, youRounds);
         rivalWins += 1;
         $(`pip-${mapIdx}`).classList.add('won-rival');
       }
 
-      $('map-you-rounds').textContent = youRounds;
-      $('map-rival-rounds').textContent = rivalRounds;
       $('series-you-score').textContent = youWins;
       $('series-rival-score').textContent = rivalWins;
       $('beat-call').textContent = youWonMap ? `${MAPS[mapIdx]} WON` : `${MAPS[mapIdx]} DROPPED`;

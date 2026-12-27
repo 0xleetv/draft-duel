@@ -1184,6 +1184,129 @@ html, body {
   color: var(--cyan);
 }
 
+/* ==================== COMPACT DESKTOP FIT (e.g. 1366x720 / 1280x720) ==================== */
+@media (min-width: 961px) and (max-height: 820px) {
+  .app {
+    padding: 12px 20px 18px;
+    gap: 12px;
+  }
+  .hud-bar {
+    padding: 8px 16px;
+  }
+  .brand-title {
+    font-size: 18px;
+  }
+  .turn-pill {
+    padding: 7px 18px;
+    font-size: 13px;
+  }
+  .timer-wrap, .timer-svg {
+    width: 48px;
+    height: 48px;
+  }
+  .timer-num {
+    font-size: 16px;
+  }
+  .screen-draft {
+    gap: 14px;
+    grid-template-columns: minmax(220px, 270px) 1fr minmax(220px, 270px);
+  }
+  .roster-col, .deck-stage {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .slots-list {
+    gap: 7px;
+  }
+  .role-slot {
+    min-height: 0;
+    padding: 7px 12px;
+  }
+  .slot-player-name {
+    font-size: 15px;
+  }
+  .slot-ovr {
+    font-size: 17px;
+  }
+  .pro-card {
+    width: 192px;
+    padding: 14px 14px;
+    gap: 10px;
+  }
+  .card-name {
+    font-size: 20px;
+  }
+  .card-ovr {
+    font-size: 20px;
+  }
+  .lane-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+  .screen-series {
+    gap: 12px;
+  }
+  .series-top {
+    padding: 12px 22px;
+  }
+  .st-score {
+    font-size: 42px;
+  }
+  .series-map-name {
+    font-size: 22px;
+  }
+  .series-arena {
+    padding: 16px 26px;
+    gap: 14px;
+  }
+  .round-board {
+    font-size: 52px;
+  }
+  .clash-grid {
+    gap: 10px;
+  }
+  .clash-row {
+    padding: 8px 14px;
+  }
+  .cr-val {
+    font-size: 18px;
+  }
+  .win-grid {
+    gap: 16px;
+  }
+  .win-summary, .lb-card {
+    padding: 18px 22px;
+    gap: 12px;
+  }
+  .win-headline {
+    font-size: 40px;
+  }
+  .win-score-row {
+    font-size: 36px;
+  }
+  .crowd-card {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .crowd-bars {
+    height: 22px;
+  }
+  .tag-form input, .btn-cyan, .btn-outline {
+    height: 40px;
+    font-size: 13px;
+  }
+  .lb-list {
+    gap: 7px;
+  }
+  .lb-row {
+    padding: 9px 14px;
+  }
+  .lb-name, .lb-pts {
+    font-size: 14px;
+  }
+}
+
 /* ==================== PHONE / NARROW LAYOUT ==================== */
 @media (max-width: 960px) {
   html, body {
