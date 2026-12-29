@@ -1367,3 +1367,12 @@ html, body {
     font-size: 20px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb,
+  .bg-grid,
+  .crowd-eq {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

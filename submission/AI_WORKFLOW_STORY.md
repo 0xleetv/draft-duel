@@ -16,6 +16,6 @@ Antigravity built the game from the brief. I kept the direction and the review; 
 
 Fo, my AI executive assistant, ran the quality passes: the live build checked against the brief, the requirements checked against the live build, and the demo video cut to the hackathon's three minute cap (final take 2:57). Each piece of the submission was verified before it moved on.
 
-## Where JetBrains comes in
+## Where the JetBrains pieces sit
 
-The JetBrains account sits under my Gmail and the repo carries its .idea folder. The last pass in the pipeline runs through Junie, the AI coding agent, over this repository before submission: a code quality review of the same files a judge will read. The repo will carry the results of that pass as the final commit of the workflow.
+The JetBrains account sits under my Gmail and the repo carries its .idea folder, so the project opens straight into a JetBrains IDE. The Junie pass planned as the final step did not run, because it needs a JetBrains IDE installed on the build machine and that install was never part of this workflow. The final review ran instead as a full code-quality pass over this repository by Fo, the assistant in the workflow, file by file over the same files a judge will read. Its findings and the fixes it applied are committed here as submission/CODE_QUALITY_REVIEW.md, the final commit of the pipeline.

@@ -51,7 +51,7 @@
   }
 
   function saveLeaderboard(entries) {
-    try { localStorage.setItem(LB_KEY, JSON.stringify(entries.slice(0, 7))); } catch (_) {}
+    try { localStorage.setItem(LB_KEY, JSON.stringify(entries.slice(0, 6))); } catch (_) {}
   }
 
   function freshState() {
@@ -187,6 +187,7 @@
 
   function startLaneLoop() {
     cancelAnimationFrame(autoScrollRaf);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     lastFrameTs = performance.now();
     let dir = 1;
     const step = ts => {
@@ -257,6 +258,7 @@
 
   async function animateCardFlight(sourceEl, targetEl) {
     if (!sourceEl || !targetEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const from = sourceEl.getBoundingClientRect();
     const to = targetEl.getBoundingClientRect();
     const clone = sourceEl.cloneNode(true);
@@ -360,8 +362,10 @@
     $('phase-kicker').textContent = kicker;
     $('phase-title').textContent = title;
     banner.classList.add('show');
+    banner.setAttribute('aria-hidden', 'false');
     await sleep(ms);
     banner.classList.remove('show');
+    banner.setAttribute('aria-hidden', 'true');
     await sleep(280);
   }
 
