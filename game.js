@@ -64,6 +64,8 @@
       phase: 'draft', // draft | series | win
       turn: 'you',    // you | rival
       busy: false,
+      draftFinishing: false,
+      transitionStarted: false,
       timeLeft: DRAFT_SECONDS,
       deck,
       you: Object.fromEntries(ROLES.map(r => [r, null])),
@@ -137,8 +139,9 @@
     const available = state.deck.filter(c => !c.picked);
     $('deck-remaining').textContent = `${available.length} LEFT`;
 
+    const disabled = state.turn !== 'you' || state.busy || state.draftFinishing;
     track.innerHTML = available.map(c => `
-      <button type="button" class="pro-card ${state.turn !== 'you' || state.busy ? 'disabled' : ''}" data-card-id="${c.id}">
+      <button type="button" class="pro-card ${disabled ? 'disabled' : ''}" data-card-id="${c.id}" ${disabled ? 'disabled' : ''}>
         <div class="card-top">
           <span class="role-chip">${c.role}</span>
           <span class="card-ovr">${ovr(c)}</span>
@@ -166,7 +169,7 @@
 
     track.querySelectorAll('.pro-card').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (state.phase !== 'draft' || state.turn !== 'you' || state.busy) return;
+        if (state.phase !== 'draft' || state.turn !== 'you' || state.busy || state.draftFinishing) return;
         const card = state.deck.find(c => c.id === btn.dataset.cardId && !c.picked);
         if (card) executePick('you', card, btn);
       });
@@ -251,6 +254,7 @@
       updateTimerRing();
       if (state.timeLeft <= 0) {
         clearInterval(timerInterval);
+        state.draftFinishing = true;
         finishDraftAutoFill();
       }
     }, 200);
@@ -314,9 +318,9 @@
     updateTurnHud();
     renderDeck();
 
-    if (state.turn === 'rival' && state.phase === 'draft') {
+    if (state.turn === 'rival' && state.phase === 'draft' && !state.draftFinishing) {
       await sleep(520);
-      if (state.phase !== 'draft') return;
+      if (state.phase !== 'draft' || state.draftFinishing) return;
       const aiCard = chooseRivalCard();
       if (aiCard) {
         const el = document.querySelector(`.pro-card[data-card-id="${aiCard.id}"]`);
@@ -340,7 +344,10 @@
   }
 
   async function finishDraftAutoFill() {
-    if (state.phase !== 'draft') return;
+    if (state.phase !== 'draft' || state.transitionStarted) return;
+    state.draftFinishing = true;
+    while (state.busy && state.phase === 'draft' && !state.transitionStarted) await sleep(50);
+    if (state.phase !== 'draft' || state.transitionStarted) return;
     state.busy = true;
     for (const side of ['you', 'rival']) {
       while (filledCount(state[side]) < 5) {
@@ -375,9 +382,12 @@
     ['draft', 'series', 'win'].forEach(s => {
       $(`screen-${s}`).classList.toggle('active', s === name);
     });
+    $(`screen-${name}`).focus();
   }
 
   async function beginSeriesTransition() {
+    if (state.phase !== 'draft' || state.transitionStarted) return;
+    state.transitionStarted = true;
     clearInterval(timerInterval);
     await showBanner('DRAFT COMPLETE', 'BEST OF THREE', 1100);
     switchScreen('series');
@@ -553,8 +563,15 @@
 
   function bindControls() {
     const vp = $('deck-viewport');
-    vp.addEventListener('mouseenter', () => { if (state) state.lanePaused = true; });
-    vp.addEventListener('mouseleave', () => { if (state) state.lanePaused = false; });
+    const updateLanePause = () => {
+      if (state) state.lanePaused = vp.matches(':hover') || vp.contains(document.activeElement);
+    };
+    vp.addEventListener('mouseenter', updateLanePause);
+    vp.addEventListener('mouseleave', updateLanePause);
+    vp.addEventListener('focusin', updateLanePause);
+    vp.addEventListener('focusout', event => {
+      if (!vp.contains(event.relatedTarget)) updateLanePause();
+    });
 
     $('lane-prev').addEventListener('click', () => {
       if (!state) return;

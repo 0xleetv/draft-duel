@@ -1368,11 +1368,15 @@ html, body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bg-orb,
-  .bg-grid,
-  .crowd-eq {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
+@media (max-width: 960px), (prefers-reduced-motion: reduce) {
+  .bg-orb, .bg-grid {
+    animation: none;
+    will-change: auto;
+  }
+  .bg-orb {
+    filter: none;
+  }
+  .hud-bar, .roster-col, .deck-stage, .phase-banner {
+    backdrop-filter: none;
   }
 }
